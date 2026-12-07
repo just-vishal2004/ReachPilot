@@ -1,0 +1,343 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile        ProfessionalProfile?
+  resumes        ResumeDocument[]
+  matchRuns      MatchRun[]
+  emailDrafts    EmailDraft[]
+  outreachEvents OutreachEvent[]
+}
+
+model ResumeDocument {
+  id                   String    @id @default(cuid())
+  userId               String
+  storageKey           String    @unique
+  originalFileName     String
+  mimeType             String
+  sizeBytes            Int
+  extractionStatus     String    @default("UPLOADED")
+  extractedProfileJson String?
+  parserVersion        String?
+  extractedAt          DateTime?
+  reviewedAt           DateTime?
+  profileConfirmedAt   DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills      ProfileSkill[]      @relation("SkillResume")
+  education   ProfileEducation[]  @relation("EducationResume")
+  experiences ProfileExperience[] @relation("ExperienceResume")
+
+  @@index([userId, createdAt])
+}
+
+model ProfessionalProfile {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  summary    String?
+  targetRole String?
+  interests  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills      ProfileSkill[]
+  education   ProfileEducation[]
+  experiences ProfileExperience[]
+  matchRuns   MatchRun[]
+}
+
+model ProfileSkill {
+  id             String   @id @default(cuid())
+  profileId      String
+  sourceResumeId String?
+  name           String
+  level          String?
+  confirmedAt    DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  profile      ProfessionalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  sourceResume ResumeDocument?     @relation("SkillResume", fields: [sourceResumeId], references: [id], onDelete: SetNull)
+
+  @@unique([profileId, name])
+  @@index([profileId])
+}
+
+model ProfileEducation {
+  id             String   @id @default(cuid())
+  profileId      String
+  sourceResumeId String?
+  institution    String
+  qualification  String?
+  fieldOfStudy   String?
+  startYear      Int?
+  endYear        Int?
+  confirmedAt    DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  profile      ProfessionalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  sourceResume ResumeDocument?     @relation("EducationResume", fields: [sourceResumeId], references: [id], onDelete: SetNull)
+
+  @@index([profileId])
+}
+
+model ProfileExperience {
+  id             String   @id @default(cuid())
+  profileId      String
+  sourceResumeId String?
+  organization   String
+  role           String
+  description    String?
+  startYear      Int?
+  endYear        Int?
+  confirmedAt    DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  profile      ProfessionalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  sourceResume ResumeDocument?     @relation("ExperienceResume", fields: [sourceResumeId], references: [id], onDelete: SetNull)
+
+  @@index([profileId])
+}
+
+model Source {
+  id         String   @id @default(cuid())
+  sourceType String
+  title      String
+  url        String
+  accessedAt DateTime
+  usageNotes String?
+  createdAt  DateTime @default(now())
+
+  evidence Evidence[]
+
+  @@index([url, accessedAt])
+  @@index([sourceType])
+}
+
+model Evidence {
+  id         String   @id @default(cuid())
+  sourceId   String
+  excerpt    String
+  locator    String?
+  capturedAt DateTime @default(now())
+
+  source          Source           @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  startupFacts    StartupFact[]
+  founderFacts    FounderFact[]
+  founderStartups FounderStartup[]
+  founderContacts FounderContact[]
+
+  @@index([sourceId, capturedAt])
+}
+
+model Startup {
+  id                 String    @id @default(cuid())
+  name               String
+  selectedNameFactId String?   @unique
+  archivedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  facts            StartupFact[]    @relation("StartupFacts")
+  selectedNameFact StartupFact?     @relation("StartupSelectedName", fields: [selectedNameFactId], references: [id], onDelete: Restrict)
+  founders         FounderStartup[]
+
+  @@index([name])
+  @@index([archivedAt])
+}
+
+model StartupFact {
+  id                String    @id @default(cuid())
+  startupId         String
+  key               String
+  value             String
+  status            String    @default("CURRENT")
+  evidenceId        String
+  provenance        String
+  derivationRule    String?
+  derivationNote    String?
+  curatorReviewedAt DateTime?
+  staleAt           DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  startup     Startup  @relation("StartupFacts", fields: [startupId], references: [id], onDelete: Restrict)
+  evidence    Evidence @relation(fields: [evidenceId], references: [id], onDelete: Restrict)
+  selectedFor Startup? @relation("StartupSelectedName")
+
+  @@index([startupId, key, status])
+  @@index([evidenceId])
+}
+
+model Founder {
+  id                 String    @id @default(cuid())
+  name               String
+  selectedNameFactId String?   @unique
+  archivedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  facts            FounderFact[]    @relation("FounderFacts")
+  selectedNameFact FounderFact?     @relation("FounderSelectedName", fields: [selectedNameFactId], references: [id], onDelete: Restrict)
+  startups         FounderStartup[]
+  contacts         FounderContact[]
+  matchResults     MatchResult[]
+  emailDrafts      EmailDraft[]
+  outreachEvents   OutreachEvent[]
+
+  @@index([name])
+  @@index([archivedAt])
+}
+
+model FounderFact {
+  id                String    @id @default(cuid())
+  founderId         String
+  key               String
+  value             String
+  status            String    @default("CURRENT")
+  evidenceId        String
+  provenance        String
+  derivationRule    String?
+  derivationNote    String?
+  curatorReviewedAt DateTime?
+  staleAt           DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  founder     Founder  @relation("FounderFacts", fields: [founderId], references: [id], onDelete: Restrict)
+  evidence    Evidence @relation(fields: [evidenceId], references: [id], onDelete: Restrict)
+  selectedFor Founder? @relation("FounderSelectedName")
+
+  @@index([founderId, key, status])
+  @@index([evidenceId])
+}
+
+model FounderStartup {
+  id         String    @id @default(cuid())
+  founderId  String
+  startupId  String
+  role       String
+  status     String    @default("CURRENT")
+  evidenceId String
+  staleAt    DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  founder  Founder  @relation(fields: [founderId], references: [id], onDelete: Restrict)
+  startup  Startup  @relation(fields: [startupId], references: [id], onDelete: Restrict)
+  evidence Evidence @relation(fields: [evidenceId], references: [id], onDelete: Restrict)
+
+  @@index([founderId, startupId, status])
+  @@index([evidenceId])
+}
+
+model FounderContact {
+  id                 String   @id @default(cuid())
+  founderId          String
+  email              String
+  verificationStatus String   @default("UNVERIFIED")
+  evidenceId         String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  founder  Founder  @relation(fields: [founderId], references: [id], onDelete: Restrict)
+  evidence Evidence @relation(fields: [evidenceId], references: [id], onDelete: Restrict)
+
+  @@index([founderId, email, verificationStatus])
+  @@index([evidenceId])
+}
+
+model MatchRun {
+  id                  String   @id @default(cuid())
+  userId              String
+  profileId           String
+  algorithmVersion    String
+  profileSnapshotJson String
+  exclusionsJson      String?
+  createdAt           DateTime @default(now())
+
+  user    User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profile ProfessionalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  results MatchResult[]
+
+  @@index([userId, createdAt])
+  @@index([profileId, createdAt])
+}
+
+model MatchResult {
+  id              String   @id @default(cuid())
+  matchRunId      String
+  founderId       String
+  score           Int
+  explanationJson String
+  createdAt       DateTime @default(now())
+
+  matchRun MatchRun     @relation(fields: [matchRunId], references: [id], onDelete: Cascade)
+  founder  Founder      @relation(fields: [founderId], references: [id], onDelete: Restrict)
+  drafts   EmailDraft[]
+
+  @@unique([matchRunId, founderId])
+  @@index([matchRunId, score])
+  @@index([founderId])
+}
+
+model EmailDraft {
+  id                 String    @id @default(cuid())
+  userId             String
+  founderId          String
+  matchResultId      String?
+  subject            String
+  body               String
+  status             String    @default("DRAFT")
+  generationProvider String    @default("TEMPLATE")
+  modelName          String?
+  factsUsedJson      String
+  reviewedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  founder     Founder         @relation(fields: [founderId], references: [id], onDelete: Restrict)
+  matchResult MatchResult?    @relation(fields: [matchResultId], references: [id], onDelete: SetNull)
+  events      OutreachEvent[]
+
+  @@index([userId, updatedAt])
+  @@index([founderId])
+  @@index([matchResultId])
+  @@index([status])
+  @@index([userId, status, updatedAt])
+}
+
+model OutreachEvent {
+  id              String    @id @default(cuid())
+  userId          String
+  founderId       String
+  emailDraftId    String?
+  eventType       String
+  details         String?
+  followUpAt      DateTime?
+  subjectSnapshot String?
+  bodySnapshot    String?
+  createdAt       DateTime  @default(now())
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  founder    Founder     @relation(fields: [founderId], references: [id], onDelete: Restrict)
+  emailDraft EmailDraft? @relation(fields: [emailDraftId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([founderId, createdAt])
+  @@index([emailDraftId])
+  @@index([userId, emailDraftId, createdAt])
+}

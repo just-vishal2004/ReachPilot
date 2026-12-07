@@ -30,8 +30,32 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# local environment files
+.env
+.env.*
+!.env.example
+
+# local databases
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-shm
+*.sqlite3-wal
+
+# private uploads and generated local data
+/data/
+/private-uploads/
+/generated/
+
+# Local directory research includes material with unresolved reuse permissions
+/research/directory/
 
 # vercel
 .vercel
@@ -39,3 +63,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma

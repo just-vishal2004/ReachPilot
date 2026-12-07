@@ -1,0 +1,59 @@
+{
+  "formatVersion": 2,
+  "illustrativeOnly": true,
+  "sources": [
+    {
+      "ref": "example-source",
+      "sourceType": "COMPANY_WEBSITE",
+      "title": "Fictional sample source — not real research",
+      "url": "https://fictional-startup.invalid/about",
+      "accessedAt": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "evidence": [
+    {
+      "ref": "example-evidence",
+      "sourceRef": "example-source",
+      "excerpt": "Illustrative placeholder only. This is not a real source excerpt.",
+      "locator": "Illustrative placeholder"
+    }
+  ],
+  "startups": [
+    {
+      "ref": "example-startup",
+      "name": "Fictional Example Startup",
+      "nameEvidenceRef": "example-evidence",
+      "claims": [
+        {
+          "key": "website",
+          "value": "https://fictional-startup.invalid",
+          "evidenceRef": "example-evidence",
+          "provenance": {
+            "provenance": "SOURCE_STATED"
+          }
+        },
+        {
+          "key": "country",
+          "value": "India",
+          "evidenceRef": "example-evidence",
+          "provenance": {
+            "provenance": "SOURCE_STATED"
+          }
+        },
+        {
+          "key": "headquarters",
+          "value": "Fictional City, India",
+          "evidenceRef": "example-evidence",
+          "provenance": {
+            "provenance": "SOURCE_STATED"
+          }
+        }
+      ],
+      "nameProvenance": {
+        "provenance": "SOURCE_STATED"
+      }
+    }
+  ],
+  "founders": [],
+  "founderStartups": []
+}

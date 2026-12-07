@@ -6,21 +6,39 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:check": "node --env-file=.env scripts/check-db.mjs",
+    "test:fact-history": "node scripts/test-fact-history.mjs",
+    "test:directory-import": "node scripts/test-directory-import.mjs",
+    "test:matching": "node scripts/test-matching.mjs",
+    "test:discovery": "node scripts/test-discovery.mjs",
+    "test:provenance-migration": "node scripts/test-provenance-migration.mjs",
+    "test:resume-upload": "node scripts/test-resume-upload.mjs",
+    "test:profile-onboarding": "node scripts/test-profile-onboarding.mjs",
+    "test:email-drafts": "node scripts/test-email-drafts.mjs",
+    "test:outreach": "node scripts/test-outreach.mjs"
   },
   "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "busboy": "1.6.0",
+    "mammoth": "1.13.0",
     "next": "16.5.0",
+    "pdf-parse": "2.4.5",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/busboy": "1.5.4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10",
+    "eslint": "^9.39.5",
     "eslint-config-next": "16.5.0",
+    "prisma": "^6.19.3",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }
